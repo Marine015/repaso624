@@ -1,3 +1,4 @@
+
 name: Pipeline Repaso624
 
 on:
@@ -38,8 +39,9 @@ jobs:
         with:
           path: source
           clean: false
+
       - name: Build Docker images
-        run: cd source && docker compose build
+        run: cd source && docker compose -p springboot3-mongodb-angular14-crud build
 
   deploy:
     needs: build
@@ -49,5 +51,7 @@ jobs:
         with:
           path: source
           clean: false
+
       - name: Deploy application
-        run: cd source && docker compose up -d
+        run: cd source && docker compose -p springboot3-mongodb-angular14-crud up -d
+
