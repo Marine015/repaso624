@@ -14,13 +14,15 @@ jobs:
       - name: Test backend
         run: |
           docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "${GITHUB_WORKSPACE}/backend/crud-application:/app" \
             -w /app \
             maven:3.9-eclipse-temurin-17 mvn test
 
       - name: Test frontend
         run: |
-          docker run --rm \--user "$(id -u):$(id -g)" -e HOME=/tmp
+          docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "${GITHUB_WORKSPACE}/frontend/crud-application:/app" \
             -w /app \
             node:18-alpine sh -c "npm ci && npm run build -- --configuration production"
@@ -30,7 +32,6 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
-
       - name: Build Docker images
         run: docker compose build
 
@@ -39,6 +40,5 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
-
       - name: Deploy application
         run: docker compose up -d
