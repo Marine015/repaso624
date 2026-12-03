@@ -1,0 +1,44 @@
+name: Pipeline Repaso624
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test backend
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}/backend/crud-application:/app" \
+            -w /app \
+            maven:3.9-eclipse-temurin-17 mvn test
+
+      - name: Test frontend
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}/frontend/crud-application:/app" \
+            -w /app \
+            node:18-alpine sh -c "npm ci && npm run build -- --configuration production"
+
+  build:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy application
+        run: docker compose up -d
